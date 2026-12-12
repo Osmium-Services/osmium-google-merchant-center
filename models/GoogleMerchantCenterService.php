@@ -305,7 +305,8 @@ class GoogleMerchantCenterService
         // an approximate value passes validation; omitting it doesn't.
         $needsAvailabilityDate = $availability === 'preorder' || $availability === 'backorder';
         if ($needsAvailabilityDate) {
-            $restockTimestamp = $product->restockDate ? \strtotime($product->restockDate) : \strtotime('+7 days');
+            $restockTimestamp = $product->restockDate ? \strtotime($product->restockDate) : false;
+            if ($restockTimestamp === false) $restockTimestamp = \strtotime('+7 days');
             $attributes['availabilityDate'] = \date('c', $restockTimestamp);
         }
 
@@ -441,6 +442,7 @@ class GoogleMerchantCenterService
         $curlError = \curl_error($ch);
 
         if ($curlError) throw new \Exception("Merchant Center token request curl error: {$curlError}");
+        if (!\is_string($response)) throw new \Exception('Merchant Center token request returned no response');
 
         $decoded = \json_decode(json: $response, associative: true);
 
@@ -506,6 +508,7 @@ class GoogleMerchantCenterService
             'Accept: application/json',
         ];
 
+        /** @var array<int, mixed> $options */
         $options = [
             CURLOPT_URL => $base . $path,
             CURLOPT_CUSTOMREQUEST => $method,
@@ -529,6 +532,7 @@ class GoogleMerchantCenterService
         $curlError = \curl_error($ch);
 
         if ($curlError) throw new \Exception("Merchant Center API curl error: {$curlError}");
+        if (!\is_string($response)) throw new \Exception('Merchant Center API returned no response');
 
         $isEmptyResponse = $response === '';
         if ($isEmptyResponse) return [];

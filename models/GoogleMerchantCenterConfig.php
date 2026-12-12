@@ -31,6 +31,12 @@ class GoogleMerchantCenterConfig
         }
 
         $content = \file_get_contents(self::$configPath);
+        $unreadable = $content === false;
+        if ($unreadable) {
+            self::$config = self::defaults();
+            return self::$config;
+        }
+
         $jsonStart = \strpos(haystack: $content, needle: '{');
 
         $noJsonFound = $jsonStart === false;
@@ -74,6 +80,7 @@ class GoogleMerchantCenterConfig
      */
     public static function buildService(StoreFinance $finance): GoogleMerchantCenterService
     {
+        /** @var \stdClass $config */
         $config = self::get();
 
         return new GoogleMerchantCenterService(

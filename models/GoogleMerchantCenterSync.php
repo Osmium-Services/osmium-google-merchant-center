@@ -14,7 +14,7 @@ namespace Osmium\Services\GoogleMerchantCenter\Models;
 class GoogleMerchantCenterSync
 {
     /**
-     * @param array{productId: int, osmium: object, shop: object} $payload
+     * @param array{productId: int, osmium: \Osmium\Core\Osmium, shop: \Osmium\Modules\Shop\Core\OsmiumShop} $payload
      */
     public static function onProductSaved(array $payload): void
     {
@@ -34,7 +34,7 @@ class GoogleMerchantCenterSync
     }
 
     /**
-     * @param array{productId: int, osmium: object, shop: object} $payload
+     * @param array{productId: int, osmium: \Osmium\Core\Osmium, shop: \Osmium\Modules\Shop\Core\OsmiumShop} $payload
      */
     public static function onProductRemoved(array $payload): void
     {
@@ -54,12 +54,15 @@ class GoogleMerchantCenterSync
      * Pushes every active product - the initial catalogue load. Returns
      * counts instead of throwing so the settings page can report them.
      *
+     * @param \Osmium\Core\Osmium $osmium
+     * @param \Osmium\Modules\Shop\Models\ShopProduct $product
      * @return array{pushed: int, skipped: int, failed: int}
      */
     public static function syncAll(object $osmium, object $product): array
     {
         $service = GoogleMerchantCenterConfig::buildService(\Osmium\Core\Library\StoreFinance::forOsmium($osmium));
         $productIds = \array_column($product->all(), 'id');
+        /** @var array{pushed: int, skipped: int, failed: int} $counts */
         $counts = ['pushed' => 0, 'skipped' => 0, 'failed' => 0];
 
         foreach ($productIds as $productId) {
@@ -72,7 +75,7 @@ class GoogleMerchantCenterSync
             }
         }
 
-        return $counts;
+        return $counts; // @phpstan-ignore return.type (the increments never add a key to the three set above)
     }
 
     public static function isConfigured(): bool
@@ -81,6 +84,8 @@ class GoogleMerchantCenterSync
     }
 
     /**
+     * @param \Osmium\Modules\Shop\Models\ShopProduct $product
+     * @param \Osmium\Core\Osmium $osmium
      * @return string 'pushed' | 'skipped' (missing, or unsyncable and removed)
      */
     private static function syncProduct(
@@ -120,7 +125,11 @@ class GoogleMerchantCenterSync
         }
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param \Osmium\Modules\Shop\Models\ShopProduct $product
+     * @param \Osmium\Core\Osmium $osmium
+     * @return array<string, mixed>
+     */
     private static function buildAttributes(object $product, object $osmium): array
     {
         $config = $osmium->config;

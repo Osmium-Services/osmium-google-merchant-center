@@ -51,6 +51,7 @@ class GoogleMerchantCenterController extends AdminController
     /** @return array{type: string, text: string} */
     private function saveSettings(): array
     {
+        /** @var \stdClass $current */
         $current = GoogleMerchantCenterConfig::get();
 
         $postedKey = \trim($_POST['private_key'] ?? '');
@@ -94,7 +95,7 @@ class GoogleMerchantCenterController extends AdminController
 
         \set_time_limit(300); // One API call per product
 
-        $shop = new \OsmiumShop($this->osmium);
+        $shop = new \OsmiumShop($this->osmium); // @phpstan-ignore argument.type (the global OsmiumShop is the shop module's alias, which names the same Osmium class as a bare 'Osmium')
         $counts = GoogleMerchantCenterSync::syncAll(osmium: $this->osmium, product: $shop->model->product);
 
         $this->admin->model->changelog->log(
