@@ -513,7 +513,7 @@ class GoogleMerchantCenterService
 
         if ($curlError) throw new \Exception("Merchant Center API curl error: {$curlError}");
 
-        $isEmptyResponse = $response === '' || $response === null;
+        $isEmptyResponse = $response === '';
         if ($isEmptyResponse) return [];
 
         $decoded = \json_decode(json: $response, associative: true);
