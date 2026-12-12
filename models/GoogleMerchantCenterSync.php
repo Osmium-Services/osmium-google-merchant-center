@@ -133,6 +133,9 @@ class GoogleMerchantCenterSync
     private static function buildAttributes(object $product, object $osmium): array
     {
         $config = $osmium->config;
+        $noConfig = $config === null;
+        if ($noConfig) throw new \LogicException('Config is not available.');
+
         $deliveryCharge = $config->checkout->deliveryCharge ?? null;
 
         return GoogleMerchantCenterService::buildAttributesFromProduct(

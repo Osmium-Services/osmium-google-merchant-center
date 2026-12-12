@@ -336,7 +336,8 @@ class GoogleMerchantCenterService
     private static function plainTextDescription(string $html, string $fallback): string
     {
         $text = \html_entity_decode(\strip_tags($html), ENT_QUOTES);
-        $text = \trim(\preg_replace('/\s+/', ' ', $text));
+        $collapsed = \preg_replace('/\s+/', ' ', $text);
+        $text = \trim($collapsed ?? $text);
 
         $isEmpty = $text === '';
         if ($isEmpty) return $fallback;
