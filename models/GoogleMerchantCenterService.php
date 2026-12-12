@@ -58,6 +58,8 @@ class GoogleMerchantCenterService
 
     /**
      * List all data sources on the account - diagnostic/setup use.
+     *
+     * @return array<string, mixed>
      */
     public function listDataSources(): array
     {
@@ -77,6 +79,8 @@ class GoogleMerchantCenterService
      * Fetch exactly what was submitted for one product - reflects the last
      * upsertProduct() call immediately, unlike listProducts()'s processed
      * view which can lag behind by minutes. Diagnostic use.
+     *
+     * @return array<string, mixed>
      */
     public function getProductInput(string $offerId): array
     {
@@ -88,6 +92,8 @@ class GoogleMerchantCenterService
     /**
      * List processed products on the account (one page - pass pageToken for more).
      * Diagnostic use - this is the processed Products view, not productInputs.
+     *
+     * @return array<string, mixed>
      */
     public function listProducts(?string $pageToken = null): array
     {
@@ -102,7 +108,8 @@ class GoogleMerchantCenterService
      * offerId overwrites it.
      *
      * @param string $offerId Stable identifier for this product (this app's product ID)
-     * @param array $attributes Merchant API ProductInput.attributes fields
+     * @param array<string, mixed> $attributes Merchant API ProductInput.attributes fields
+     * @return array<string, mixed>
      */
     public function upsertProduct(string $offerId, array $attributes): array
     {
@@ -139,6 +146,8 @@ class GoogleMerchantCenterService
      * API developer on the merchant account. Required before any other API
      * call is accepted - see
      * https://developers.google.com/merchant/api/guides/quickstart/direct-api-calls
+     *
+     * @return array<string, mixed>
      */
     public function registerDeveloper(string $developerEmail): array
     {
@@ -174,6 +183,8 @@ class GoogleMerchantCenterService
 
     /**
      * Confirm the connection works by fetching the merchant account.
+     *
+     * @return array{success: bool, message: string, accountName?: mixed}
      */
     public function testConnection(): array
     {
@@ -242,6 +253,8 @@ class GoogleMerchantCenterService
      * Map a loaded ShopProduct to Merchant API productAttributes. Shared by
      * the product.saved hook and the admin "Sync all products" action, so
      * both stay in sync.
+     *
+     * @return array<string, mixed>
      */
     public static function buildAttributesFromProduct(
         ShopProduct $product,
@@ -480,6 +493,10 @@ class GoogleMerchantCenterService
     // HTTP
     // ----------------------------------------
 
+    /**
+     * @param array<string, mixed>|null $body
+     * @return array<string, mixed>
+     */
     private function callApi(string $method, string $base, string $path, ?array $body = null): array
     {
         $accessToken = $this->getAccessToken();

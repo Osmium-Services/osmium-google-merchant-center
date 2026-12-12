@@ -120,6 +120,7 @@ class GoogleMerchantCenterSync
         }
     }
 
+    /** @return array<string, mixed> */
     private static function buildAttributes(object $product, object $osmium): array
     {
         $config = $osmium->config;

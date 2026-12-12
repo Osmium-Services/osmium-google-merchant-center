@@ -48,6 +48,7 @@ class GoogleMerchantCenterController extends AdminController
         $this->flashAndRedirect($message['type'], $message['text']);
     }
 
+    /** @return array{type: string, text: string} */
     private function saveSettings(): array
     {
         $current = GoogleMerchantCenterConfig::get();
@@ -72,6 +73,7 @@ class GoogleMerchantCenterController extends AdminController
         return ['type' => 'success', 'text' => 'Settings saved successfully!'];
     }
 
+    /** @return array{type: string, text: string} */
     private function testConnection(): array
     {
         $result = GoogleMerchantCenterConfig::buildService(\Osmium\Core\Library\StoreFinance::forOsmium($this->osmium))->testConnection();
@@ -84,6 +86,7 @@ class GoogleMerchantCenterController extends AdminController
         return ['type' => $result['success'] ? 'success' : 'danger', 'text' => $text];
     }
 
+    /** @return array{type: string, text: string} */
     private function syncAll(): array
     {
         $notConfigured = !GoogleMerchantCenterSync::isConfigured();
